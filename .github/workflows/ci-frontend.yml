@@ -16,7 +16,7 @@ jobs:
       - name: Checkout Frontend repo
         uses: actions/checkout@v4
         with:
-          repository: ${{ github.repository_owner }}/CCFrontendPawVerse
+          repository: ${{ github.repository_owner }}/-CC-FrontendPawVerse
           path: CCFrontendPawVerse
 
       - name: Set up Node.js 20
