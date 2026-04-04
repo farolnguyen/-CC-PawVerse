@@ -1,8 +1,8 @@
 package com.doan.CCPawVerse.controller;
 
 import com.doan.CCPawVerse.dto.CartDTO;
-import com.doan.CCPawVerse.entity.User;
 import com.doan.CCPawVerse.service.CartService;
+import com.doan.CCPawVerse.service.UserService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
@@ -17,6 +17,9 @@ public class CartController {
 
     @Autowired
     private CartService cartService;
+
+    @Autowired
+    private UserService userService;
 
     @GetMapping
     public ResponseEntity<?> getCart(Authentication authentication) {
@@ -90,9 +93,6 @@ public class CartController {
     }
 
     private Long getUserIdFromAuthentication(Authentication authentication) {
-        if (authentication != null && authentication.getPrincipal() instanceof User) {
-            return ((User) authentication.getPrincipal()).getId();
-        }
-        return 1L;
+        return userService.getUserIdByUsername(authentication.getName());
     }
 }

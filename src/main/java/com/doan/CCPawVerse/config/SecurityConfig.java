@@ -7,6 +7,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -56,9 +57,28 @@ public class SecurityConfig {
             .csrf(csrf -> csrf.disable())
             .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(auth -> auth
-                .requestMatchers("/api/auth/**", "/api/health", "/", "/api/products", "/api/products/**",
-                    "/api/categories", "/h2-console/**").permitAll()
-                .requestMatchers("/api/cart/**", "/api/orders/**", "/api/reviews/**").authenticated()
+                // Public - no auth needed
+                .requestMatchers(
+                    "/api/auth/register", "/api/auth/login",
+                    "/api/health", "/", "/h2-console/**"
+                ).permitAll()
+                .requestMatchers(
+                    HttpMethod.GET,
+                    "/api/products", "/api/products/search", "/api/products/brands",
+                    "/api/products/categories", "/api/categories",
+                    "/api/products/{id}", "/api/products/{id}/reviews"
+                ).permitAll()
+                // Current user info
+                .requestMatchers("/api/auth/me").authenticated()
+                // User profile - any authenticated user
+                .requestMatchers("/api/users/profile", "/api/users/change-password").authenticated()
+                // User management - admin only
+                .requestMatchers("/api/users/**").hasRole("ADMIN")
+                // Cart and orders - authenticated
+                .requestMatchers("/api/cart/**", "/api/orders/**").authenticated()
+                // Post reviews - authenticated
+                .requestMatchers("/api/products/{id}/reviews").authenticated()
+                // Everything else requires authentication
                 .anyRequest().authenticated()
             );
 
