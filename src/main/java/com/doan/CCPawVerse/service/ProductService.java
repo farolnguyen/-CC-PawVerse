@@ -1,8 +1,11 @@
 package com.doan.CCPawVerse.service;
 
 import com.doan.CCPawVerse.dto.ProductDTO;
+import com.doan.CCPawVerse.dto.ProductRequest;
+import com.doan.CCPawVerse.entity.Category;
 import com.doan.CCPawVerse.entity.Product;
 import com.doan.CCPawVerse.exception.ResourceNotFoundException;
+import com.doan.CCPawVerse.repository.CategoryRepository;
 import com.doan.CCPawVerse.repository.ProductRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
@@ -19,6 +22,9 @@ public class ProductService {
 
     @Autowired
     private ProductRepository productRepository;
+
+    @Autowired
+    private CategoryRepository categoryRepository;
 
     public Page<ProductDTO> getAllProducts(Pageable pageable) {
         return productRepository.findByActiveTrue(pageable).map(this::convertToDTO);
@@ -53,6 +59,43 @@ public class ProductService {
 
     public List<String> getAllBrands() {
         return productRepository.findAllBrands();
+    }
+
+    public ProductDTO createProduct(ProductRequest request) {
+        Product product = new Product();
+        applyRequestToProduct(product, request);
+        return convertToDTO(productRepository.save(product));
+    }
+
+    public ProductDTO updateProduct(Long id, ProductRequest request) {
+        Product product = productRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Product not found with id: " + id));
+        applyRequestToProduct(product, request);
+        return convertToDTO(productRepository.save(product));
+    }
+
+    public void deleteProduct(Long id) {
+        Product product = productRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Product not found with id: " + id));
+        product.setActive(false);
+        productRepository.save(product);
+    }
+
+    private void applyRequestToProduct(Product product, ProductRequest request) {
+        product.setName(request.getName());
+        product.setBrand(request.getBrand());
+        product.setPrice(request.getPrice());
+        product.setOriginalPrice(request.getOriginalPrice());
+        product.setDescription(request.getDescription());
+        product.setImage(request.getImage());
+        product.setImages(request.getImages());
+        product.setStock(request.getStock() != null ? request.getStock() : 0);
+
+        if (request.getCategoryId() != null) {
+            Category category = categoryRepository.findById(request.getCategoryId())
+                    .orElseThrow(() -> new ResourceNotFoundException("Category not found: " + request.getCategoryId()));
+            product.setCategory(category);
+        }
     }
 
     private ProductDTO convertToDTO(Product product) {

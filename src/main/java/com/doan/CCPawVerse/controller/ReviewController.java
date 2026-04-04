@@ -2,8 +2,8 @@ package com.doan.CCPawVerse.controller;
 
 import com.doan.CCPawVerse.dto.ReviewDTO;
 import com.doan.CCPawVerse.dto.ReviewRequest;
-import com.doan.CCPawVerse.entity.User;
 import com.doan.CCPawVerse.service.ReviewService;
+import com.doan.CCPawVerse.service.UserService;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
@@ -20,6 +20,9 @@ public class ReviewController {
 
     @Autowired
     private ReviewService reviewService;
+
+    @Autowired
+    private UserService userService;
 
     @GetMapping("/products/{productId}/reviews")
     public ResponseEntity<?> getProductReviews(@PathVariable Long productId) {
@@ -44,9 +47,6 @@ public class ReviewController {
     }
 
     private Long getUserIdFromAuthentication(Authentication authentication) {
-        if (authentication != null && authentication.getPrincipal() instanceof User) {
-            return ((User) authentication.getPrincipal()).getId();
-        }
-        return 1L;
+        return userService.getUserIdByUsername(authentication.getName());
     }
 }

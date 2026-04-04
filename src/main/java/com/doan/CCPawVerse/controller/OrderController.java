@@ -2,8 +2,8 @@ package com.doan.CCPawVerse.controller;
 
 import com.doan.CCPawVerse.dto.OrderDTO;
 import com.doan.CCPawVerse.dto.OrderRequest;
-import com.doan.CCPawVerse.entity.User;
 import com.doan.CCPawVerse.service.OrderService;
+import com.doan.CCPawVerse.service.UserService;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
@@ -20,6 +20,9 @@ public class OrderController {
 
     @Autowired
     private OrderService orderService;
+
+    @Autowired
+    private UserService userService;
 
     @GetMapping
     public ResponseEntity<?> getMyOrders(Authentication authentication) {
@@ -57,9 +60,6 @@ public class OrderController {
     }
 
     private Long getUserIdFromAuthentication(Authentication authentication) {
-        if (authentication != null && authentication.getPrincipal() instanceof User) {
-            return ((User) authentication.getPrincipal()).getId();
-        }
-        return 1L;
+        return userService.getUserIdByUsername(authentication.getName());
     }
 }
