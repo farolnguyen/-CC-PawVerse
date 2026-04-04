@@ -1,0 +1,67 @@
+version: '3.8'
+
+services:
+
+  # ===== MySQL Database =====
+  mysql:
+    image: mysql:8.0
+    container_name: pawverse-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_DATABASE: pawversedb
+      MYSQL_USER: pawverse
+      MYSQL_PASSWORD: pawverse123
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+    networks:
+      - pawverse-net
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-prootpassword"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  # ===== Backend (Spring Boot) =====
+  backend:
+    image: farolnguyen824/pawverse-backend:latest
+    container_name: pawverse-backend
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/pawversedb?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true
+      SPRING_DATASOURCE_USERNAME: pawverse
+      SPRING_DATASOURCE_PASSWORD: pawverse123
+      SPRING_DATASOURCE_DRIVER_CLASS_NAME: com.mysql.cj.jdbc.Driver
+      SPRING_JPA_DATABASE_PLATFORM: org.hibernate.dialect.MySQLDialect
+      SPRING_JPA_HIBERNATE_DDL_AUTO: update
+      SPRING_H2_CONSOLE_ENABLED: "false"
+      APP_JWT_SECRET: mySecretKeyForJwtTokenInPawVerseApplication2024
+      APP_JWT_EXPIRATION: "86400000"
+    ports:
+      - "8080:8080"
+    depends_on:
+      mysql:
+        condition: service_healthy
+    networks:
+      - pawverse-net
+    restart: on-failure
+
+  # ===== Frontend (React + Nginx) =====
+  frontend:
+    image: farolnguyen824/pawverse-frontend:latest
+    container_name: pawverse-frontend
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+    networks:
+      - pawverse-net
+    restart: on-failure
+
+volumes:
+  mysql-data:
+    driver: local
+
+networks:
+  pawverse-net:
+    driver: bridge
